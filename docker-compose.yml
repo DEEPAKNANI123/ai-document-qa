@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+
+  mysql:
+    image: mysql:8.0
+    container_name: ai-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: ai_document_qa
+      MYSQL_USER: aiuser
+      MYSQL_PASSWORD: aipass
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  backend:
+    build: ./backend
+    container_name: ai-backend
+    restart: always
+    depends_on:
+      - mysql
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/ai_document_qa
+      SPRING_DATASOURCE_USERNAME: aiuser
+      SPRING_DATASOURCE_PASSWORD: aipass
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build: ./frontend
+    container_name: ai-frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:
